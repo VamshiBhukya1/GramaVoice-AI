@@ -1,0 +1,5 @@
+{
+  "installCommand": "npm install && npm install --no-save --include=optional @rollup/rollup-linux-x64-gnu@4.68.9",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
+}

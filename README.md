@@ -210,6 +210,7 @@ The backend's `vercel.json` sends requests to the Express function in `api/index
 - Framework Preset: Vite
 - Set `VITE_API_URL` to the backend project's origin, without an `/api` suffix.
 - Set `VITE_MAX_DOCUMENT_FILE_BYTES=3145728` to keep browser uploads within the Vercel Functions request-body limit. Vercel limits backend files to 3 MiB; local Docker keeps the 8 MiB limit.
+- `frontend/vercel.json` pins the Vite build/output settings and installs the Linux Rollup package explicitly to work around npm's optional-dependency issue.
 
 Do not put the Gemini key in a `VITE_*` variable or commit it to the repository.
 
