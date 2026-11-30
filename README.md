@@ -1,5 +1,7 @@
 # GramaVoice AI
 
+A multilingual voice-first AI assistant that helps people understand documents and fill digital forms in their own language.
+
 **Your Voice, Your Access.** A multilingual, voice-first assistant for understanding public services and preparing clear next steps.
 
 > Hackathon prototype for the Scaler � Wispr Flow Hackathon Round 2. This is not an official government service and it does not submit applications or complaints.
