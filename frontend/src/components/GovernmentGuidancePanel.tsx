@@ -1,0 +1,12 @@
+import { Volume2 } from 'lucide-react'
+import type { AssistantResult, Language } from '../types'
+
+export default function GovernmentGuidancePanel({ guidance, language, onRead, onAsk }: {
+  guidance: AssistantResult | null; language: Language; onRead: (text: string) => void; onAsk: (question: string) => void
+}) {
+  const te=language==='te'
+  if(!guidance)return <section className="workflow-panel"><div className="workflow-kicker">{te?'ప్రభుత్వ సేవల మార్గదర్శకం':'GOVERNMENT-SERVICE GUIDANCE'}</div><h2>{te?'మీకు ఏ సేవ గురించి తెలుసుకోవాలి?':'What service do you need help with?'}</h2><p>{te?'మీ ప్రశ్నను తెలుగులో లేదా ఆంగ్లంలో టైప్ చేయండి లేదా మాట్లాడండి.':'Type or speak your question in English or Telugu. The guide may ask for your state or locality if it changes the steps.'}</p></section>
+  const steps=guidance.steps??[]; const documents=guidance.documents??[]; const notes=guidance.notes??[]; const questions=guidance.questionsToAsk??[]
+  const speechText=[guidance.serviceTitle,guidance.explanation,...steps,...documents,...notes,guidance.verificationNotice].filter(Boolean).join('. ')
+  return <section className="workflow-panel guidance-panel" aria-labelledby="guidance-title"><div className="workflow-panel-heading"><div><div className="workflow-kicker">{te?'ప్రజా సేవల సమాచారం':'GENERAL GUIDANCE · VERIFY LOCALLY'}</div><h2 id="guidance-title">{guidance.serviceTitle}</h2></div><button className="listen-button" onClick={()=>onRead(speechText)}><Volume2 size={16}/>{te?'వినండి':'Listen'}</button></div><p>{guidance.explanation}</p><h3>{te?'దశలవారీ ప్రక్రియ':'Steps to consider'}</h3><ol className="guidance-steps">{steps.map((step,index)=><li key={`${index}-${step}`}><span>{index+1}</span><p>{step}</p></li>)}</ol>{documents.length>0&&<><h3>{te?'సిద్ధం చేసుకోవాల్సిన పత్రాలు':'Documents that may be useful'}</h3><ul className="guidance-list">{documents.map(item=><li key={item}>{item}</li>)}</ul></>}{notes.length>0&&<><h3>{te?'ముఖ్యమైన గమనికలు':'Important notes'}</h3><ul className="guidance-list">{notes.map(item=><li key={item}>{item}</li>)}</ul></>}<div className="verification-notice"><b>{te?'ధృవీకరించండి':'Please verify'}</b><p>{guidance.verificationNotice}</p></div>{questions.length>0&&<div className="suggested-questions"><b>{te?'మీరు అడగవచ్చు':'Questions you can ask'}</b>{questions.map(question=><button key={question} onClick={()=>onAsk(question)}>{question}</button>)}</div>}</section>
+}

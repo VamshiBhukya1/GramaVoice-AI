@@ -1,0 +1,6 @@
+{
+  "name": "gramavoice-ai",
+  "private": true,
+  "scripts": { "dev": "npm run dev --workspace frontend", "build": "npm run build --workspace frontend", "start": "npm run start --workspace backend", "test": "npm test --workspace frontend && npm test --workspace backend" },
+  "workspaces": ["frontend", "backend"]
+}
