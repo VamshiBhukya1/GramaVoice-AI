@@ -130,6 +130,7 @@ POST bodies use JSON with `message`, a supported language name or locale, and op
 | `PORT` | No | `5000` | Backend listen port. |
 | `FRONTEND_URL` | No | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed browser origins. |
 | `VITE_API_URL` | No | `http://localhost:5000` | Frontend API origin. It is public configuration, not a secret. |
+| `VITE_MAX_DOCUMENT_FILE_BYTES` | No | `8388608` | Frontend document upload limit in bytes. Use `3145728` when the backend runs on Vercel. |
 
 The root `.env.example` is for Docker Compose. The backend `.env.example` is for running the backend directly. Copy the relevant example and add the key locally; `.env` files are ignored by Git.
 
@@ -186,6 +187,31 @@ Visit [http://localhost:5173](http://localhost:5173) and check [http://localhost
 The Docker files use Debian-based Node 22 images so the correct glibc Rollup native package is available. Frontend dependencies are restored from `package-lock.json`; the Docker image also installs the matching `@rollup/rollup-linux-x64-gnu` package because of npm optional-dependency behavior. It does not require a developer's existing `node_modules`.
 
 On Windows PowerShell, if `npm.ps1` is blocked by execution policy, use `npm.cmd test`, `npm.cmd run build`, `npm.cmd run dev`, and `npm.cmd run start` for the local commands above.
+
+## Deploy on Vercel
+
+Create two Vercel projects connected to this repository:
+
+**Backend project**
+
+- Root Directory: `backend`
+- Framework Preset: Other
+- Node.js version: `22.x`
+- Build Command and Output Directory: leave empty
+- Install Command: use Vercel's automatic detection
+- Set `GEMINI_API_KEY` as a backend-only Vercel Environment Variable. Optionally set `AI_MODEL`.
+- Set `FRONTEND_URL` to the frontend project's exact production origin, such as `https://your-frontend.vercel.app`. Add a stable preview origin only if previews need API access.
+
+The backend's `vercel.json` sends requests to the Express function in `api/index.js`. The function duration is set to 70 seconds to allow for the AI request timeout; the Vercel plan must permit that duration.
+
+**Frontend project**
+
+- Root Directory: `frontend`
+- Framework Preset: Vite
+- Set `VITE_API_URL` to the backend project's origin, without an `/api` suffix.
+- Set `VITE_MAX_DOCUMENT_FILE_BYTES=3145728` to keep browser uploads within the Vercel Functions request-body limit. Vercel limits backend files to 3 MiB; local Docker keeps the 8 MiB limit.
+
+Do not put the Gemini key in a `VITE_*` variable or commit it to the repository.
 
 ## Tests and build
 

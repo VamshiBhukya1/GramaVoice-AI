@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createApp } from '../src/server.js'
+import vercelApp from '../api/index.js'
 import { createAIService, resetProviderQuotaBlock } from '../services/aiService.js'
 import { createAssistantService } from '../services/assistantService.js'
 import { createComplaintService } from '../services/complaintService.js'
@@ -245,6 +246,20 @@ test('health reports unconfigured AI without exposing credentials', async () => 
   })
 })
 
+test('Vercel entry exports the Express app and serves the health endpoint', async () => {
+  const server = vercelApp.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const base = `http://127.0.0.1:${server.address().port}`
+  try {
+    const response = await fetch(`${base}/api/health`)
+    assert.equal(response.status, 200)
+    assert.equal((await response.json()).status, 'ok')
+  } finally {
+    server.close()
+    await once(server, 'close')
+  }
+})
+
 test('multimodal document route accepts a signature-checked PDF in memory', async () => {
   const pdf = Buffer.from('%PDF-1.4 demo').toString('base64')
   let captured
@@ -252,6 +267,17 @@ test('multimodal document route accepts a signature-checked PDF in memory', asyn
     const result = await post(base, '/api/ai/document', { language: 'en-IN', action: 'explain', file: { name: 'notice.pdf', mimeType: 'application/pdf', dataBase64: pdf } })
     assert.equal(result.status, 200); assert.equal(captured.media.mimeType, 'application/pdf'); assert.equal(captured.fileName, 'notice.pdf')
   })
+})
+
+test('document upload limit is reduced on Vercel but remains larger for local Docker', () => {
+  const bytes = Buffer.alloc(3 * 1024 * 1024 + 1)
+  Buffer.from('%PDF-').copy(bytes)
+  const request = { language: 'English', file: { mimeType: 'application/pdf', dataBase64: bytes.toString('base64') } }
+  if (process.env.VERCEL === '1') {
+    assert.throws(() => validateDocumentAssistantRequest(request), error => error.status === 413 && error.code === 'FILE_TOO_LARGE')
+  } else {
+    assert.doesNotThrow(() => validateDocumentAssistantRequest(request))
+  }
 })
 
 test('multimodal document validation rejects a file with a mismatched signature', () => {
